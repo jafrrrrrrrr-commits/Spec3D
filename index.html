@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#070707">
+<meta name="theme-color" content="#0e1110">
 <meta name="description" content="صمّم تجميعة كمبيوتر من قاعدة قطع حقيقية مع معاينة ثلاثية الأبعاد مباشرة وفحص التوافق.">
 <link rel="icon" href="data:,">
 <meta property="og:title" content="Spec3D | مصمم تجميعات الكمبيوتر ثلاثي الأبعاد">
@@ -169,6 +169,27 @@ section{border-bottom:0;background:linear-gradient(90deg,transparent,var(--line)
 .sc[aria-pressed="true"]{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--acc)}
 #stage,#stage canvas,button{-webkit-tap-highlight-color:transparent}
 </style>
+<style>
+:root{--mute:#bdb6a5}
+.cards.all{grid-auto-flow:row;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));overflow:visible}
+.more{display:block;margin:6px auto 0;min-height:44px;justify-content:center}
+#cur{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:0 16px 10px;font-size:.85rem;color:var(--mute)}
+#cur input{width:80px;min-height:44px;font:inherit;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:4px 8px}
+#err{min-height:100%;padding:150px 20px 16px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 130' fill='none' stroke='%23DFD2B8' stroke-width='2'%3E%3Crect x='10' y='5' width='80' height='118' rx='6'/%3E%3Crect x='20' y='18' width='44' height='62'/%3E%3Ccircle cx='42' cy='38' r='11'/%3E%3Cpath d='M20 64h50v9H20zM20 98h60M76 18v50'/%3E%3C/svg%3E") center 16px/auto 125px no-repeat}
+#h-stage:empty{height:200px;margin-top:18px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 130' fill='none' stroke='%23DFD2B8' stroke-width='2'%3E%3Crect x='10' y='5' width='80' height='118' rx='6'/%3E%3Crect x='20' y='18' width='44' height='62'/%3E%3Ccircle cx='42' cy='38' r='11'/%3E%3Cpath d='M20 64h50v9H20zM20 98h60M76 18v50'/%3E%3C/svg%3E") center/auto 160px no-repeat}
+#h-stage{display:block!important}#h-stage #err{font-size:0;height:100%;background-position:center;background-size:auto 170px}
+#bar b{white-space:nowrap;font-size:1.25rem}#bar button{padding-inline:12px;white-space:nowrap;font-size:.9rem}
+</style>
+<style>
+#nv{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--bg);padding:8px 12px;border-bottom:1px solid var(--line)}
+#q{width:100%;min-height:44px;font:inherit;font-size:16px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:6px 12px}
+#jp{display:flex;gap:6px;overflow-x:auto;margin-top:8px;scrollbar-width:none}
+#jp .opt{flex:none;display:block;text-align:start;font-size:.8rem;padding:4px 12px}
+#jp small{display:block;font-size:.7rem;direction:ltr}
+main section{scroll-margin-top:130px}
+#none{display:none;text-align:center;color:var(--mute)}
+</style>
+
 </head>
 <body>
 <div id="home"><div class="in"><div class="top"><div class="logo">Spec3D</div><button class="opt" id="h-lang"></button></div><h3 id="h-title"></h3><p id="h-sub"></p><div id="h-stage"></div><div class="rgbline"></div><div class="cta"><button class="opt" id="h-go"></button><button class="opt" id="h-self"></button></div><div id="h-feat"></div></div></div>
@@ -279,7 +300,7 @@ DeepCool|LT720|aio|360|350|150|#d8dade`,"b,n,t,r,cap,p,c,ht"),
 psu:rows(`Corsair|RM650e|650|Gold|100
 Corsair|RM750e|750|Gold|130
 Corsair|RM1000x|1000|Gold|200
-Seasonic|Focus GX-750|750|Gold|140
+Seasonic|Focus VP-750|750|Gold|140
 Seasonic|Prime TX-1000|1000|Titanium|330
 Lian Li|Edge 850|850|Gold|170
 NZXT|C850 Gold|850|Gold|150
@@ -307,7 +328,11 @@ const K=["cpu","mb","gpu","ram","cool","psu","cs"],F={};
 K.forEach(k=>{F[k]={b:"",t:-1};const a=[...P[k]].sort((x,y)=>x.p-y.p);a.forEach((o,i)=>o.q=Math.floor(i*3/a.length))});
 const ix=(k,n)=>P[k].findIndex(o=>o.n===n);
 const S={cpu:ix("cpu","Core i5-14600K"),mb:ix("mb","MAG Z790 Tomahawk WiFi"),gpu:ix("gpu","RTX 4070 Super"),ram:ix("ram","Vengeance RGB"),cool:ix("cool","Kraken 240"),psu:ix("psu","RM750e"),cs:ix("cs","H7 Flow Black"),rc:1,rs:0,rk:0,rgb:4,sto:ix("sto","990"),sc:0,glass:true,auto:true};
-const fmt=n=>"$"+n.toLocaleString("en-US");
+let IQD=true,RATE=1700;try{IQD=localStorage.getItem("s3dC")!=="usd";RATE=+localStorage.getItem("s3dR")||1700}catch(e){}
+const fmt=n=>IQD?(Math.round(n*RATE/250)*250).toLocaleString("en-US")+(document.documentElement.lang==="en"?" IQD":" د.ع"):"$"+n.toLocaleString("en-US");
+const VP={"Ryzen 7 9800X3D":644000,"Ryzen 7 9700X":410000,"Ryzen 5 9600X":300000,"Ryzen 5 7600X":250000,"Ryzen 9 9950X":805000,"Core i9-14900K":680000,"Core Ultra 9 285K":800000,"Ryzen 7 7800X3D":480000};
+P.cpu.forEach(o=>{const d=VP[o.n];if(d)Object.defineProperty(o,"p",{get:()=>d/RATE,enumerable:true})});
+if(!P.cpu.some(o=>o.n==="Ryzen 7 7800X3D")){const o={b:"AMD",n:"Ryzen 7 7800X3D",s:"AM5",c:"8C/16T",g:5,w:120};const t=P.cpu.find(x=>x.n==="Ryzen 7 9800X3D");const c={...t,...o};Object.defineProperty(c,"p",{get:()=>VP[o.n]/RATE,enumerable:true});P.cpu.push(c)}
 const CAPS=["1TB","2TB","4TB"],sp=o=>[o.p1,o.p2,o.p4],stoP=(o,c=S.sc)=>sp(o)[c]||0;
 function fixSto(){const o=P.sto[S.sto];if(!stoP(o)){const c=sp(o).findIndex(x=>x>0);if(c>=0)S.sc=c}}
 let L=(()=>{try{return localStorage.getItem("s3dL")==="en"?"en":"ar"}catch(e){return"ar"}})();
@@ -858,5 +883,213 @@ $("#h-lang").onclick=()=>$("#lang").click();$("#lang").addEventListener("click",
 $("#lang").addEventListener("click",()=>{if(keepS&&keepV)try{localStorage.setItem("s3d",keepV)}catch(e){}});
 homeUI();showHome(!$("#home").hidden);
 </script>
+<script>(()=>{
+const bar=document.createElement("div");bar.id="cur";
+bar.innerHTML='<button class="opt" id="cb"></button><label id="rl"><span></span> <input id="rt" type="number" inputmode="numeric" min="1000" max="5000"></label>';
+$("main").before(bar);
+const more=[...document.querySelectorAll(".cards")].map(c=>{const b=document.createElement("button");b.className="opt more";b.onclick=()=>{c.classList.toggle("all");ui()};c.after(b);return[c,b]});
+function ui(){const en=document.documentElement.lang==="en";
+ $("#cb").textContent=IQD?(en?"Show in USD":"اعرض بالدولار"):(en?"Show in IQD":"اعرض بالدينار");
+ $("#rl").hidden=!IQD;$("#rl span").textContent=en?"IQD per $1 (approx.)":"سعر الدولار (تقريبي)";$("#rt").value=RATE;
+ more.forEach(([c,b])=>b.textContent=c.classList.contains("all")?(en?"Show less":"عرض أقل"):(en?"Show all":"عرض الكل"))}
+const redo=()=>{try{localStorage.setItem("s3dC",IQD?"iqd":"usd");localStorage.setItem("s3dR",RATE)}catch(e){}apply(1);ui()};
+$("#cb").onclick=()=>{IQD=!IQD;redo()};
+$("#rt").onchange=e=>{const v=+e.target.value;if(v>=1000&&v<=5000)RATE=v;redo()};
+$("#lang").addEventListener("click",ui);ui();
+})();</script>
+<script>(()=>{
+const nv=document.createElement("div");nv.id="nv";
+nv.innerHTML='<input id="q" type="search"><div id="jp"></div>';$("main").before(nv);
+const none=document.createElement("p");none.id="none";$("main").prepend(none);
+const list=[...document.querySelectorAll("main .cards")];
+const chips=list.map(c=>{const b=document.createElement("button");b.className="opt";b.onclick=()=>{$("#q").value="";filter();c.closest("section").scrollIntoView({behavior:"smooth"})};$("#jp").append(b);return b});
+function labels(){const en=document.documentElement.lang==="en";
+ $("#q").placeholder=en?"Search parts, e.g. 4070":"دوّر على قطعة، مثلاً 4070";$("#q").setAttribute("aria-label",$("#q").placeholder);
+ none.textContent=en?"No matching part. Try a shorter name.":"ماكو قطعة بهذا الاسم. جرّب اسم أقصر.";
+ list.forEach((c,i)=>{const h=c.closest("section").querySelector("h2").textContent,p=c.querySelector('[aria-pressed="true"] .nm')||c.querySelector('[aria-pressed="true"] .cn');
+  const v=h+"<small></small>";chips[i].innerHTML=v;chips[i].querySelector("small").textContent=p?p.textContent:""})}
+function filter(){const q=$("#q").value.trim().toLowerCase();let total=0;
+ list.forEach(c=>{let n=0;[...c.children].forEach(k=>{const ok=!q||k.textContent.toLowerCase().includes(q);k.style.display=ok?"":"none";if(ok)n++});
+  c.closest("section").style.display=!q||n?"":"none";c.style.gridAutoFlow=q?"row":"";c.style.gridTemplateColumns=q?"repeat(auto-fill,minmax(148px,1fr))":"";total+=n});document.querySelectorAll(".more").forEach(b=>b.style.display=q?"none":"");
+ document.querySelectorAll("main section").forEach(x=>{if(!x.querySelector(".cards"))x.style.display=q?"none":""});
+ none.style.display=q&&!total?"block":"none"}
+$("#q").oninput=()=>{filter();if($("#q").value)$("main").scrollIntoView()};
+const ob=new MutationObserver(()=>{labels();filter()});
+list.forEach(c=>ob.observe(c,{childList:true,subtree:true,attributes:true,attributeFilter:["aria-pressed"]}));
+$("#lang").addEventListener("click",labels);labels();
+})();</script>
+<script>(()=>{const c=$("#cpu");
+const mark=()=>c.querySelectorAll(".card").forEach(k=>{const n=k.querySelector(".nm");if(n&&VP[n.textContent]&&!k.querySelector(".vp"))n.insertAdjacentHTML("afterend",'<small class="vp" style="color:#39d98a">سعر مؤكد</small>')});
+new MutationObserver(mark).observe(c,{childList:true});mark();
+$("#cur").insertAdjacentHTML("beforeend",'<span>8 معالجات بسعر مؤكد (كانون الأول 2026). باقي الأسعار تقديرية.</span>');})();</script>
+<style>
+#ws{margin:12px;padding:14px;border:1px solid var(--line);border-radius:22px;background:var(--panel);text-align:center}
+#ws svg{width:100%;max-width:300px;height:auto;display:block;margin:auto}
+#ws .p{fill:none;stroke:#6b6558;stroke-width:2;stroke-dasharray:5 5}
+#ws .p.on{fill:color-mix(in srgb,var(--c) 35%,#1b1a17);stroke:var(--c);stroke-dasharray:none;filter:drop-shadow(0 0 6px var(--c));animation:in .45s ease-out}
+#ws text{fill:var(--ink);font-size:11px;text-anchor:middle;pointer-events:none;font-family:inherit}
+#ws g{cursor:pointer}
+#ws .f{transform-box:fill-box;transform-origin:center;stroke:#6b6558;stroke-width:4;stroke-linecap:round}
+#ws.go .f{stroke:#e9c978;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes in{from{opacity:0;translate:0 -14px}}
+#ws p{margin:10px 0 8px;font-weight:700}
+.pg{height:8px;border-radius:9px;background:var(--line);overflow:hidden}.pg i{display:block;height:100%;width:0;background:linear-gradient(90deg,#e9c978,#4fae78,#e2584d);transition:width .4s}
+#nv .pg{height:4px;margin-top:8px}
+#ws button{margin:10px auto 0}
+#ws svg{display:none}
+body.no3d #stage{display:none}body.no3d #h-stage #stage{display:block}
+@media (prefers-reduced-motion:reduce){#ws *{animation:none!important}}
+</style>
+<script>addEventListener("load",()=>{
+const K=[["mb",30,30,150,150,"#4fae78"],["cpu",75,55,50,45,"#e9c978"],["cool",132,48,40,58,"#e9c978"],["ram",185,40,22,90,"#e2584d"],["gpu",40,130,160,34,"#e2584d"],["sto",40,192,75,24,"#4fae78"],["psu",30,232,110,42,"#e9c978"],["cs",12,12,276,276,"#DFD2B8"]];
+const done=new Set(),w=document.createElement("div");w.id="ws";
+const fan=y=>`<g class="f"><circle cx="250" cy="${y}" r="24" fill="none" opacity=".35"/><path d="M250 ${y}v-18M250 ${y}l16 9M250 ${y}l-16 9"/></g>`;
+const name=id=>{const s=$("#"+id).closest("section");return s.querySelector("h2").textContent};
+w.innerHTML=`<svg viewBox="0 0 300 300" role="img">${[K[7],...K.slice(0,7)].map(([id,x,y,a,b,c])=>`<g data-k="${id}" style="--c:${c}"><rect class="p" x="${x}" y="${y}" width="${a}" height="${b}" rx="8"${id==="cs"?' pointer-events="stroke"':''}/><text x="${x+a/2}" y="${id==="cs"?y+b-7:id==="mb"?y+b-52:y+b/2+4}"></text></g>`).join("")}${fan(70)}${fan(140)}${fan(210)}</svg><p aria-live="polite"></p><div class="pg"><i></i></div><button class="opt"></button>`;
+$("main").before(w);
+const np=document.createElement("div");np.className="pg";np.innerHTML="<i></i>";$("#nv").append(np);
+function ui(){const en=document.documentElement.lang==="en",n=done.size,bad=!!document.querySelector("#chk .s2");
+ w.querySelectorAll("g[data-k]").forEach(g=>{const id=g.dataset.k;g.querySelector("rect").classList.toggle("on",done.has(id));
+  g.querySelector("text").textContent=id==="ram"?"RAM":id==="sto"?"SSD":id==="mb"?(en?"Board":"اللوحة"):id==="cs"?(en?"Case":"الكيس"):id==="cool"?(en?"Cooler":"تبريد"):id.toUpperCase()});
+ w.classList.toggle("go",n===8&&!bad);
+ w.querySelector("p").textContent=n===8?(bad?(en?"All fitted, but check compatibility below.":"كلها تركّبت، بس أكو مشكلة توافق. شوف الفحص جوّه."):(en?"Your PC is running!":"حاسبتك اشتغلت!")):(en?`${n} of 8 fitted. Pick: ${name(K.find(k=>!done.has(k[0]))[0])}`:`ركّبت ${n} من 8. التالي: ${name(K.find(k=>!done.has(k[0]))[0])}`);
+ w.querySelector("button").textContent=n===8?(en?"Start over":"ابدي من جديد"):(en?"Fit the current build":"ركّب التجميعة الحالية");
+ document.querySelectorAll(".pg i").forEach(i=>i.style.width=n/8*100+"%")}
+w.querySelector("button").onclick=()=>{if(done.size===8)done.clear();else K.forEach(k=>done.add(k[0]));ui()};
+w.querySelectorAll("g[data-k]").forEach(g=>g.onclick=()=>$("#"+g.dataset.k).closest("section").scrollIntoView({behavior:"smooth"}));
+document.addEventListener("click",e=>{const c=e.target.closest("main .card");if(c){const k=c.closest(".cards").id;setTimeout(()=>{done.add(k);ui()},30)}},true);
+$("#lang").addEventListener("click",ui);
+if($("#err").style.display==="block")document.body.classList.add("no3d");
+ui()});</script>
+<style>
+:root{--bg:#141210;--panel:#1f1c18;--ink:#fbf6ea;--mute:#c4bba8;--line:#3a352c;--acc:#ecdcb8;--stage1:#3d372c;--stage2:#141210}
+body{background:radial-gradient(70% 420px at 50% 0,#6b2a2455,transparent),var(--bg)}
+#ws{background:var(--panel)}
+main section{--c1:#e9c978}main section:nth-of-type(3n+2){--c1:#6cc794}main section:nth-of-type(3n){--c1:#ee7166}
+main h2::before{background:var(--c1)}.card{border-top:3px solid var(--c1,var(--acc))}
+.card[aria-pressed="true"]{border-color:var(--c1);box-shadow:0 0 0 1px var(--c1)}
+#h-go,#bar button#copy{background:linear-gradient(135deg,#fff3da,#e9c978)!important;color:#141210!important}
+.xl{display:flex;justify-content:space-between;height:22px;border-top:2px solid #56705a;margin:0 4px}
+.xl i{width:9px;height:14px;border-radius:50%;background:var(--l);box-shadow:0 0 10px 2px var(--l);animation:tw 1.6s ease-in-out infinite alternate}
+@keyframes tw{to{opacity:.35}}
+.xm{text-align:center;color:#ecdcb8;font-weight:700;margin:8px 0}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:30;overflow:hidden}
+#snow b{position:absolute;top:-12px;border-radius:50%;background:#fff;animation:fall linear infinite}
+@keyframes fall{to{translate:30px 105vh}}
+@media (prefers-reduced-motion:reduce){#snow{display:none}.xl i{animation:none}}
+</style>
+<script>(()=>{
+const lights=()=>{const d=document.createElement("div");d.className="xl";d.setAttribute("aria-hidden","true");d.innerHTML=Array.from({length:14},(_,i)=>`<i style="--l:${["#ee7166","#6cc794","#e9c978"][i%3]};animation-delay:${i%3*.4}s"></i>`).join("");return d};
+const msg=()=>{const p=document.createElement("p");p.className="xm";return p};
+const m=[msg(),msg()];
+$("#home .in").prepend(lights(),m[0]);$("header").before(lights(),m[1]);
+const t=()=>m.forEach(p=>p.textContent=document.documentElement.lang==="en"?"🎄 Merry Christmas and a warm winter ❄️":"🎄 كل عام وأنتم بخير، وشتاء دافي ❄️");
+$("#lang").addEventListener("click",t);t();
+const s=document.createElement("div");s.id="snow";s.setAttribute("aria-hidden","true");
+for(let i=0;i<35;i++){const f=document.createElement("b"),z=2+Math.random()*4;f.style.cssText=`left:${Math.random()*100}%;width:${z}px;height:${z}px;opacity:${.3+Math.random()*.5};animation-duration:${7+Math.random()*9}s;animation-delay:-${Math.random()*14}s`;s.append(f)}
+document.body.append(s)})();</script>
+<style>
+main section{border:0;background:var(--panel);border-radius:20px;padding:16px 12px}
+.fl{gap:2px;background:var(--bg);border-radius:999px;padding:3px;scrollbar-width:none}
+.fl .opt{border:0;min-height:36px}
+.card{background:var(--bg);border:1.5px solid transparent;border-radius:16px;padding:14px 12px}
+.card[aria-pressed="true"]{background:color-mix(in srgb,var(--c1) 14%,var(--bg));border-color:var(--c1);box-shadow:none}
+.card[aria-pressed="true"]::after{content:"✓";position:absolute;bottom:10px;left:10px;width:24px;height:24px;border-radius:50%;background:var(--c1);color:#141210;display:grid;place-items:center;font-weight:700;animation:pop .3s ease-out}
+.card .cn b{border:0;padding:0;opacity:.8}
+.more{border:0;color:var(--c1);text-decoration:underline}
+#jp .opt{border:0;background:var(--panel);border-radius:12px}
+.card,.opt{position:relative;overflow:hidden;transition:transform .18s,background-color .25s,border-color .25s}
+.card:active,.opt:active{transform:scale(.95)}
+.card .tag{position:absolute}
+.rp{position:absolute;border-radius:50%;background:currentColor;opacity:.22;pointer-events:none;animation:rp .5s ease-out forwards}
+@keyframes rp{from{scale:0}to{scale:1;opacity:0}}@keyframes pop{from{scale:0}70%{scale:1.25}}
+@media (prefers-reduced-motion:reduce){.rp{display:none}.card::after{animation:none!important}}
+</style>
+<script>(()=>{let last;
+const ripple=(el,x,y)=>{const r=el.getBoundingClientRect(),d=Math.hypot(r.width,r.height)*2,i=document.createElement("span");i.className="rp";i.style.cssText=`width:${d}px;height:${d}px;left:${x-d/2}px;top:${y-d/2}px`;el.append(i);setTimeout(()=>i.remove(),500)};
+document.addEventListener("click",e=>{const el=e.target.closest(".card,.opt");if(!el||!e.clientX)return;
+ const r=el.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,box=el.closest(".cards"),i=box?[...box.children].indexOf(el):-1;
+ navigator.vibrate&&navigator.vibrate(8);
+ setTimeout(()=>{const t=el.isConnected?el:box&&box.children[i];t&&ripple(t,x,y)},0)},true)})();</script>
+<style>
+:root{color-scheme:light;--bg:#f4f5fa;--panel:#fff;--ink:#14161c;--mute:#565c6e;--line:#dfe2ec;--acc:#d9361f;--accInk:#fff;--stage1:#3b4154;--stage2:#12141c}
+body,#home,#wiz{background:var(--bg)}
+#home h3{background:none;color:var(--ink);-webkit-text-fill-color:var(--ink)}
+#h-stage #stage,#stage{background:radial-gradient(circle at 50% 35%,var(--stage1),var(--stage2));border-radius:28px;box-shadow:0 18px 40px -20px #14161c99}
+#err,#hint{color:#d5d8e4}
+#h-go,#bar button#copy,#wz-go{background:var(--acc)!important;color:#fff!important;box-shadow:0 10px 24px -12px var(--acc)}
+main{scroll-margin-top:120px}.s0{--c:#157a43}.xm{color:var(--acc)}#snow b{background:#8fb8e8}.s1{--c:#9a5b00}.s2{--c:#b3261e}
+main section{--c1:var(--acc)!important;background:none;padding:8px 0}
+main h2{font-size:1.5rem}main h2::before{display:none}
+.fl{background:#fff;border:1px solid var(--line)}
+main .cards{grid-auto-flow:row;grid-template-columns:1fr 1fr;grid-auto-columns:auto;overflow:visible;gap:10px}
+.card,.card[aria-pressed="true"]{background:#fff;border:2px solid transparent;box-shadow:0 4px 16px -8px #14161c40;min-width:0}
+.card[aria-pressed="true"]{border-color:var(--acc);background:#fff1ee}
+.card[aria-pressed="true"]::after{color:#fff}
+.card em{color:var(--ink)}.card .nm{font-size:.92rem}
+#jp .opt{background:#fff}#jp .opt.cur{background:var(--ink);color:#fff}
+#bar{background:#fffffff2}#bar b{color:var(--ink)}
+.more,#ws{display:none!important}
+.stp{display:none!important}
+.nx{display:flex;gap:10px;margin-top:16px}.nx button{flex:1;justify-content:center;min-height:50px;font-weight:700}
+.nx button:last-child{background:var(--ink);color:#fff}
+</style>
+<script>(()=>{
+const all=[...document.querySelectorAll("main section")],steps=all.filter(x=>x.querySelector(".cards")).map(x=>[x]);
+steps.push(all.filter(x=>!x.querySelector(".cards")));
+const chips=[...document.querySelectorAll("#jp button")],sum=document.createElement("button");sum.className="opt";$("#jp").append(sum);chips.push(sum);
+const nx=document.createElement("div");nx.className="nx";nx.innerHTML='<button class="opt"></button><button class="opt"></button>';$("main").append(nx);
+const [bk,fw]=nx.children;let at=0;
+function show(go){const q=$("#q").value.trim(),en=document.documentElement.lang==="en";
+ steps.forEach((g,i)=>g.forEach(x=>x.classList.toggle("stp",!q&&i!==at)));
+ chips.forEach((c,i)=>c.classList.toggle("cur",i===at));
+ sum.textContent=en?"Summary":"الملخص";bk.textContent=en?"Back":"رجوع";
+ fw.textContent=at===steps.length-2?(en?"See summary":"شوف الملخص"):(en?"Next":"التالي");
+ bk.style.display=at?"":"none";fw.style.display=at<steps.length-1?"":"none";nx.style.display=q?"none":"";
+ if(go){chips[at].scrollIntoView({block:"nearest",inline:"center"});$("main").scrollIntoView()}}
+const to=i=>{at=i;$("#q").value="";$("#q").dispatchEvent(new Event("input"));show(true)};
+chips.forEach((c,i)=>c.onclick=()=>to(i));
+bk.onclick=()=>to(at-1);fw.onclick=()=>to(at+1);
+$("#q").addEventListener("input",()=>show());$("#lang").addEventListener("click",()=>show());show()})();</script>
+<style>
+:root{--bg:#eef1ee;--panel:#f9faf8;--ink:#2b3633;--mute:#5d6b66;--line:#d8dfda;--acc:#47756a;--stage1:#4a5a58;--stage2:#283432}
+.card,.fl,#jp .opt,#bar{background:var(--panel)}#bar{background:#f9faf8f2}
+.card[aria-pressed="true"]{background:#e4efea}
+#jp .opt.cur,.nx button:last-child{background:var(--acc);color:#fff}#jp .opt.cur small{color:#fff}
+.card .cn b{color:var(--mute)}
+#h-go,#bar button#copy,#wz-go{box-shadow:none}
+.xl i{box-shadow:none;opacity:.55;animation:none}#snow{opacity:.6}
+</style>
+<style>
+:root{color-scheme:dark;--bg:#0e1110;--panel:#181d1b;--ink:#e6ebe8;--mute:#a3afa9;--line:#2b3431;--acc:#8cc4b3;--accInk:#0e1110;--stage1:#2a3532;--stage2:#0e1110}
+#bar{background:#181d1bf2}
+.card[aria-pressed="true"]{background:#1f2e29}
+.card[aria-pressed="true"]::after,#jp .opt.cur,#jp .opt.cur small,.nx button:last-child,.fl .opt[aria-pressed="true"],#h-go,#bar button#copy,#wz-go{color:#0e1110!important}
+.card{box-shadow:none}.s0{--c:#7fd3a0}.s1{--c:#e0b050}.s2{--c:#f08a7a}
+</style>
+<style>.ph{width:100%;aspect-ratio:4/3;object-fit:contain;background:#fff;border-radius:10px;margin-bottom:8px}</style>
+<script>(()=>{const miss=new Set();
+const slug=t=>t.trim().toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+function add(box){box.querySelectorAll(".card").forEach(c=>{const n=c.querySelector(".nm")||c.querySelector(".cn");if(!n||c.querySelector(".ph"))return;
+ const src="images/"+box.id+"-"+slug((c.querySelector(".cn b")?.textContent||"")+" "+n.textContent)+".jpg";if(miss.has(src))return;
+ const i=new Image();i.className="ph";i.alt=n.textContent;i.onerror=()=>{miss.add(src);i.remove()};i.src=src;c.prepend(i)})}
+document.querySelectorAll("main .cards").forEach(b=>{new MutationObserver(()=>add(b)).observe(b,{childList:true});add(b)})})();</script>
+<style>
+#home h3{color:#7dd3fc;-webkit-text-fill-color:#7dd3fc}
+#home .logo,#home .xm,#home #h-self,#home #h-lang{color:#7dd3fc}
+#home p,#h-feat{color:#a9dcf5}
+</style>
+<style>
+#gta{margin:14px 0 0;padding:16px;border-radius:20px;border:1px solid #ff8fc7;background:linear-gradient(135deg,#3a1650,#7a2a5c 60%,#a34a3a);color:#fff;text-align:center}
+#gta b{display:block;font-size:1.25rem}#gta small{display:block;margin:4px 0 12px;color:#ffe3ef}
+#gta button{width:100%;min-height:50px;border:0;border-radius:999px;font:inherit;font-weight:700;background:#fff;color:#3a1650;cursor:pointer}
+</style>
+<script>(()=>{const box=document.createElement("div");box.id="gta";box.innerHTML="<b></b><small></small><button></button>";$("#h-stage").before(box);
+const t=()=>{const en=document.documentElement.lang==="en";
+box.children[0].textContent=en?"Get your PC ready for GTA 6":"جهّز حاسبتك لـ GTA 6";
+box.children[1].textContent=en?"Our estimate. Rockstar has not announced a PC version or its requirements (as of 23 Dec 2026).":"تقدير مالتنا: Rockstar بعدها ما أعلنت نسخة PC ولا متطلباتها (لحد 23 كانون الأول 2026).";
+box.children[2].textContent=en?"Show me the build":"شوف التجميعة"};
+box.children[2].onclick=()=>{$("#h-self").click();[["cpu","Ryzen 7 7800X3D"],["mb","B650 Aorus Elite AX"],["gpu","RX 9070 XT"],["ram","Trident Z5 RGB"]].forEach(([k,n])=>{const i=P[k].findIndex(o=>o.n===n&&(k!=="ram"||o.d==="DDR5"));if(i>=0)S[k]=i});apply(1);document.querySelector("#jp button:last-child").click()};
+$("#lang").addEventListener("click",t);t()})();</script>
 </body>
 </html>
